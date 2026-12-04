@@ -72,7 +72,16 @@
         /* 3 lines of the 44px / 1.15 headline: the localized text
            ("...in San Francisco, CA") wraps to a third line, and without this
            the form below jumps down when it arrives. */
-        #landingHeroTitle { min-height: calc(3 * 1.15 * var(--fs-h1, 44px)); }
+        #landingHeroTitle {
+            min-height: calc(3 * 1.15 * var(--fs-h1, 44px));
+            /* Desktop: left-align so the headline lines up with the logo and
+               the ZIP card, and sit the text on the bottom of the reserved
+               3-line box so a 2-line headline doesn't leave a gap above the form. */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            text-align: left;
+        }
     }
     @media (max-width: 640px) {
         #landingHeroTitle {
