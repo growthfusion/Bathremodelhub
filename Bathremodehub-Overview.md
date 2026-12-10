@@ -95,7 +95,7 @@ RedTrack postbacks to `uo8b2.ttrk.io` (`startfunnel` on results load, `lead` whe
 
 ## Results page behavior (frontend/bath/results.html)
 
-- Pros render **in the order Thumbtack returns them. Do not re-sort by rating.**
+- Only the **first 4 pros** are shown (`MAX_RESULTS` in `results.html`), **in the order Thumbtack returns them. Do not re-sort by rating.** The header reads "We Found N Top Bath Remodelers Near You" with the real count (1–4).
 - The first pro's widget (`widgets.requestFlowURL`) **auto-opens** in a popup iframe, before the
   cards are built. It is full-screen on phones (`max-width: 900px` or `pointer: coarse`). There is
   deliberately no custom close button; the widget closes via its own `close` message, Esc, or a

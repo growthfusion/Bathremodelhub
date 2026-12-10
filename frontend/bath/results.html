@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Local Bathroom Pros Near You | BathRemodelHub</title>
+    <title>Top Bath Remodelers Near You | BathRemodelHub</title>
     <meta name="description" content="Compare free quotes from top-rated local bathroom remodeling professionals near you. Find trusted shower, tile, vanity, and tub contractors matched to your ZIP code." />
 
     <link rel="icon" href="/bath/images/blue_version.png" type="image/png">
@@ -132,8 +132,9 @@
             letter-spacing: -0.02em;
             text-wrap: balance;
             margin: 0 0 10px;
+            /* reserved before results load, so the header doesn't jump; JS reveals it with the real count */
+            visibility: hidden;
         }
-        .brh-hero-title .highlight { text-transform: capitalize; }
 
         /* Header — matches .va-hn on the landing pages so the logo is the
            same size and the bar the same height across the site. */
@@ -170,7 +171,7 @@
             color: var(--text-body);
             font-size: 17px;
             line-height: var(--lh-4);
-            max-width: 62ch;
+            max-width: 80ch;
             margin: 0;
             /* reserved before results load, so the header doesn't jump */
             visibility: hidden;
@@ -191,8 +192,8 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 24px;
         }
-        @media (max-width: 1100px) { .brh-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
-        @media (max-width: 768px)  { .brh-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+        @media (max-width: 1100px) { .brh-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+        @media (max-width: 768px)  { .brh-grid { gap: 16px; } }
         @media (max-width: 480px)  { .brh-grid { grid-template-columns: 1fr; } }
 
         /* ── Individual Card ─────────────────────────────────────────────── */
@@ -382,12 +383,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="results-banner" class="brh-hero">
         <div class="brh-hero-inner">
             <p class="brh-step">Step 1 of 2: Choose a provider</p>
-            <h1 class="brh-hero-title">
-                <span id="brh-query" class="highlight">Bathroom remodeling</span> providers near you
-            </h1>
+            <h1 class="brh-hero-title" id="brh-title">We Found 4 Top Bath Remodelers Near You</h1>
             <p class="brh-hero-sub" id="brh-match-chip">
-                We found <strong id="brh-match-text">providers</strong><span id="brh-zip-badge" style="display:none;"> near <strong id="brh-zip-text"></strong></span>.<br>
-                Pick one for a free quote.
+                Compare quotes before choosing a contractor. Get free estimates and find the best deal for your home.
             </p>
         </div>
     </div>
@@ -514,14 +512,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             return s;
         }
 
-        function renderBanner(sq, zip) {
-            var queryEl  = document.getElementById('brh-query');
-            var zipBadge = document.getElementById('brh-zip-badge');
-            var zipText  = document.getElementById('brh-zip-text');
-            if (queryEl && sq)   queryEl.textContent = sq;
-            if (zipText && zip)  zipText.textContent  = zip;
-            if (zipBadge && zip) zipBadge.style.display = 'inline';
-        }
+        // Only the top contractors are shown (in the order Thumbtack returns them).
+        var MAX_RESULTS = 4;
 
         function bizCard(biz, cardIndex) {
             var name      = esc(biz.businessName || 'Local Pro');
@@ -665,14 +657,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
             if (!businesses.length) { show(elEmpty); return; }
 
-            renderBanner(searchQuery, zipCode);
+            // Show only the first MAX_RESULTS contractors; the rest of the API list is ignored.
+            businesses = businesses.slice(0, MAX_RESULTS);
 
-            // A concrete number is more persuasive than a vague status line
-            var matchText = document.getElementById('brh-match-text');
-            if (matchText) {
-                matchText.textContent = businesses.length === 1
-                    ? '1 provider'
-                    : businesses.length + ' providers';
+            // "We Found 4 Top Bath Remodelers Near You" (fewer than 4 → the real count)
+            var titleEl = document.getElementById('brh-title');
+            if (titleEl) {
+                titleEl.textContent = 'We Found ' + businesses.length + ' Top Bath Remodeler'
+                    + (businesses.length === 1 ? '' : 's') + ' Near You';
+                titleEl.style.visibility = 'visible';
             }
             var matchChip = document.getElementById('brh-match-chip');
             if (matchChip) matchChip.style.visibility = 'visible';
